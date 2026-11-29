@@ -213,6 +213,11 @@ label.field > span, .field-label { display: block; font-size: 0.85rem; color: va
 .heat { border-collapse: separate; border-spacing: 3px; font-size: 0.8rem; }
 .heat th { font-weight: 500; text-align: left; white-space: nowrap; padding-right: 8px; color: var(--text); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .heat thead th { color: var(--muted); font-size: 0.7rem; text-align: center; padding: 0; }
+.heat thead th { position: relative; height: 1em; min-width: 16px; }
+.heat .months th { height: 1em; }
+.heat .mnum { position: absolute; left: 0; top: 0; color: var(--text); font-weight: 600; }
+.heat thead th:first-child, .heat tbody th { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.heat .dnum { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
 .heat td { width: 16px; height: 16px; border-radius: 4px; background: var(--surface-2); padding: 0; }
 .heat td.on { background: var(--c); }
 

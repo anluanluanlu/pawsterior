@@ -21,7 +21,7 @@ const NOTES = [
   'Felt spacious.', 'Noisy neighbours.', 'Short but good.', 'Tired.', 'Walked to the lake afterwards.',
 ];
 
-export function demoState({ now = Date.now(), seed = now, days = 56 } = {}) {
+export function demoState({ now = Date.now(), seed = now, days = 150 } = {}) {
   const rand = rng(seed);
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const between = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));

@@ -177,6 +177,8 @@ function render() {
   if (!signedIn) { showGate(); return; }
   const route = currentRoute();
   $view.innerHTML = VIEWS[route]();
+  const gridWrap = $view.querySelector('.grid-wrap');
+  if (gridWrap) gridWrap.scrollLeft = gridWrap.scrollWidth; // show the most recent days first
   document.querySelectorAll('.tabs a').forEach((a) => {
     if (a.dataset.route === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -254,7 +256,7 @@ const VIEWS = {
   },
 
   insights() {
-    const grid = recentGrid(state, { n: 21 });
+    const grid = recentGrid(state, { n: 126 }); // 18 weeks; the table scrolls sideways, starting at today
     const { days, pairs } = computeInsights(state, { lagDays: insightLag });
     const lagChip = (v, label) => `<button class="chip" aria-pressed="${insightLag === v}" data-action="lag" data-v="${v}">${label}</button>`;
     const pct = (x) => `${Math.round(x * 100)}%`;
@@ -274,13 +276,17 @@ const VIEWS = {
     }).join('');
     const dayHead = grid.days.map((d) => {
       const dt = new Date(dayStart(d));
-      return `<th scope="col" title="${esc(dt.toLocaleDateString())}">${dt.getDay() === 1 || d === grid.days[0] ? dt.getDate() : ''}</th>`;
+      return `<th scope="col" title="${esc(dt.toLocaleDateString())}">${dt.getDay() === 1 || d === grid.days[0] ? `<span class="dnum">${dt.getDate()}</span>` : ''}</th>`;
+    }).join('');
+    const monthHead = grid.days.map((d) => {
+      const dt = new Date(dayStart(d));
+      return `<th>${dt.getDate() === 1 || d === grid.days[0] ? `<span class="mnum">${dt.toLocaleDateString(undefined, { month: 'short' })}</span>` : ''}</th>`;
     }).join('');
     return `
       <div class="section-head"><h2>Insights</h2></div>
       <h3>Last 3 weeks</h3>
       ${grid.rows.length ? `<div class="card grid-wrap"><table class="heat">
-        <thead><tr><th></th>${dayHead}</tr></thead>
+        <thead><tr class="months"><th></th>${monthHead}</tr><tr><th></th>${dayHead}</tr></thead>
         <tbody>${grid.rows.map((r) => `<tr><th scope="row" title="${esc(r.type.name)}">${esc(r.type.name)}</th>${r.cells.map((c, i) =>
           `<td class="${c ? 'on' : ''}" style="--c:${esc(isMental(r.type) && c ? shade(r.type.color, r.levels[i] || 3) : r.type.color)}" title="${esc(new Date(dayStart(grid.days[i])).toLocaleDateString())}: ${c}${r.levels[i] ? ` · ${stepText(M.ratingOf(r.type), r.levels[i])}` : ''}"></td>`).join('')}</tr>`).join('')}</tbody>
       </table></div>` : '<p class="muted small">Nothing logged in the last 3 weeks.</p>'}
