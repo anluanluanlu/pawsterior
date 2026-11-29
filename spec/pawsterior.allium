@@ -14,7 +14,7 @@
 ------------------------------------------------------------
 
 config {
-    default_meditation_duration: Duration = 10.minutes
+    default_meditation_duration: Duration = 20.minutes
     min_meditation_duration: Duration = 1.minute
     max_meditation_duration: Duration = 4.hours
     min_interval_bell: Duration = 1.minute

@@ -53,7 +53,7 @@ export const AMBIENTS = ['silence', 'brown_noise', 'rain', 'ocean'];
 const MIN = 60_000;
 
 export const CONFIG = Object.freeze({
-  defaultMeditationMs: 10 * MIN,
+  defaultMeditationMs: 20 * MIN, // 5 minutes above the longest preset chip
   minMeditationMs: 1 * MIN,
   maxMeditationMs: 240 * MIN,
   minIntervalBellMs: 1 * MIN,

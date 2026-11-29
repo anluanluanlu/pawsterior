@@ -189,7 +189,8 @@ window.addEventListener('hashchange', () => { render(); $view.focus({ preventScr
 
 const VIEWS = {
   meditate() {
-    return state.session ? sessionView() : setupView();
+    if (state.session) return sessionView();
+    return endedHold ? endedView() : setupView();
   },
 
   log() {
@@ -446,9 +447,38 @@ function releaseWakeLock() {
   wakeLock = null;
 }
 
+// After a session ends, the meditation screen stays up for a while before returning to setup.
+const ENDED_HOLD_MS = 10_000;
+let endedHold = null; // { durationMs, timer } while the post-session screen is showing
+
+function clearEndedHold() {
+  if (!endedHold) return;
+  clearTimeout(endedHold.timer);
+  endedHold = null;
+}
+
+function endedView() {
+  return `
+    <section class="session ended">
+      <div class="ring" role="timer" aria-live="off">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="94"></circle>
+          <circle class="progress" cx="100" cy="100" r="94" stroke-dasharray="${RING_C}" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ring-text">
+          <div class="time">${fmtDuration(endedHold.durationMs)}</div>
+          <div class="sub">Session complete</div>
+        </div>
+      </div>
+      <div class="controls"><button data-action="dismiss-ended">Done</button></div>
+    </section>`;
+}
+
 function onSessionEnded(durationMs) {
   sound.stopAmbient(4);
   releaseWakeLock();
+  clearEndedHold();
+  endedHold = { durationMs, timer: setTimeout(() => { endedHold = null; render(); }, ENDED_HOLD_MS) };
   render();
   toast(`Logged ${fmtDuration(durationMs)} of meditation.`);
 }
@@ -697,6 +727,7 @@ function typeSheet(type = null) {
 // ================================================================ actions
 
 const ACTIONS = {
+  'dismiss-ended'() { clearEndedHold(); render(); },
   'set-duration': (el) => setSetting({ durationMs: Number(el.dataset.v) * 60000 }),
   'set-ambient': (el) => setSetting({ ambient: el.dataset.v }),
   'set-interval': (el) => setSetting({ intervalMs: Number(el.dataset.v) * 60000 }),
