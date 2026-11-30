@@ -12,7 +12,7 @@ const ROUTES = ['meditate', 'log', 'history', 'insights', 'settings'];
 const PALETTE = ['#7c9cff', '#5cc8a8', '#8fd16a', '#e6c84f', '#d9a05b', '#e07a7a',
   '#d77fc4', '#a08cf0', '#5fb7e6', '#9aa4b2', '#c9925f', '#6fcf97'];
 const AMBIENT_LABELS = { silence: 'Silence', brown_noise: 'Brown noise', rain: 'Rain', ocean: 'Ocean' };
-const DURATIONS = [10, 12, 15];
+const { DURATIONS, EXTRA_DURATION_MIN } = M;
 const INTERVALS = [0, 1, 2, 5, 10];
 
 const sound = new SoundEngine();
@@ -367,7 +367,7 @@ function setupView() {
       <h3>Duration</h3>
       <div class="chips">${DURATIONS.map((m) => `<button class="chip" aria-pressed="${m === mins}" data-action="set-duration" data-v="${m}">${m} min</button>`).join('')}
         <label class="chip custom" aria-pressed="${!DURATIONS.includes(mins)}"><span>or</span>
-          <input type="number" inputmode="numeric" min="1" max="240" step="1" value="${mins}" data-change="custom-duration" aria-label="Custom duration in minutes"><span>min</span></label>
+          <input type="number" inputmode="numeric" min="1" max="240" step="1" value="${DURATIONS.includes(mins) ? EXTRA_DURATION_MIN : mins}" data-change="custom-duration" aria-label="Custom duration in minutes"><span>min</span></label>
       </div>
       <h3>Warm-up time</h3>
       <div class="chips">

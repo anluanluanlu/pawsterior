@@ -52,8 +52,12 @@ export const AMBIENTS = ['silence', 'brown_noise', 'rain', 'ocean'];
 
 const MIN = 60_000;
 
+// Preset duration chips (minutes). The default and the "or X min" field are 5 minutes above the longest.
+export const DURATIONS = [10, 12, 15];
+export const EXTRA_DURATION_MIN = Math.max(...DURATIONS) + 5;
+
 export const CONFIG = Object.freeze({
-  defaultMeditationMs: 20 * MIN, // 5 minutes above the longest preset chip
+  defaultMeditationMs: EXTRA_DURATION_MIN * MIN,
   minMeditationMs: 1 * MIN,
   maxMeditationMs: 240 * MIN,
   minIntervalBellMs: 1 * MIN,
